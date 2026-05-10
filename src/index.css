@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-bg: #fafaf7;
+  --color-brand-ink: #131720;
+  --color-brand-muted: #6b7280;
+  --color-brand-line: #e5e7eb;
+  --color-brand-accent: #0f766e;
+  --color-brand-accent-soft: #ccfbf1;
+
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--color-brand-bg);
+    color: var(--color-brand-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--color-brand-accent);
+    color: white;
+  }
+}
+
+@layer components {
+  /* Two-tone section header used across pages, e.g. ABOUT US, YOUR CART */
+  .section-heading {
+    @apply flex items-center justify-center gap-3 text-2xl sm:text-3xl font-extrabold tracking-tight uppercase;
+  }
+  .section-heading--left {
+    @apply justify-start;
+  }
+  .section-heading .h-soft {
+    color: #cfd2d8;
+  }
+  .section-heading .h-strong {
+    color: var(--color-brand-ink);
+  }
+  .section-heading .h-line {
+    @apply inline-block h-[2px] w-12 bg-gray-300;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center px-6 py-3 rounded-md bg-brand-ink text-white text-sm font-semibold tracking-wide uppercase
+           hover:bg-black transition-all duration-200 shadow-[0_4px_14px_rgba(0,0,0,0.18)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.25)]
+           hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center px-6 py-3 rounded-md border border-brand-ink text-brand-ink
+           text-sm font-semibold tracking-wide uppercase hover:bg-brand-ink hover:text-white transition-colors;
+  }
+
+  .input-line {
+    @apply w-full px-4 py-3 bg-white border border-gray-200 text-sm placeholder-gray-400
+           focus:outline-none focus:border-brand-ink focus:ring-1 focus:ring-brand-ink
+           transition-colors;
+  }
+}
+
+/* Subtle marquee + fade-in animations for modern feel */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up { animation: fadeUp 0.6s ease-out both; }
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, #f3f4f6 0%, #e5e7eb 50%, #f3f4f6 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
