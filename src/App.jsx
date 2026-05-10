@@ -18,7 +18,7 @@ import About from './pages/About';
 import Contact from './pages/Contact';
 
 import AdminLogin from './pages/admin/AdminLogin';
-import AdminProducts from './pages/admin/AdminProducts';
+import Admin from './pages/admin/Admin';
 import AdminProductForm from './pages/admin/AdminProductForm';
 
 function Shell() {
@@ -42,7 +42,7 @@ function Shell() {
 
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route element={<ProtectedRoute />}>
-            <Route path="/admin" element={<AdminProducts />} />
+            <Route path="/admin" element={<Admin />} />
             <Route path="/admin/new" element={<AdminProductForm />} />
             <Route path="/admin/edit/:id" element={<AdminProductForm />} />
           </Route>
