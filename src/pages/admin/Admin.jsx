@@ -20,14 +20,15 @@ const TABS = [
 const STATUS_FILTERS = [
   { key: 'all', label: 'All' },
   { key: 'pending', label: 'Pending' },
-  { key: 'paid', label: 'Successful' },
+  { key: 'paid', label: 'Payment Successful' },
+  { key: 'delivered', label: 'Delivered' },
   { key: 'canceled', label: 'Canceled' },
 ];
 
-// 'paid' is what the Paystack webhook writes on charge.success — surfaced as "Successful".
 const STATUS_META = {
   pending: { label: 'Pending', dot: 'bg-amber-500', text: 'text-amber-700', bg: 'bg-amber-50' },
-  paid: { label: 'Successful', dot: 'bg-emerald-500', text: 'text-emerald-700', bg: 'bg-emerald-50' },
+  paid: { label: 'Payment Successful', dot: 'bg-blue-500', text: 'text-blue-700', bg: 'bg-blue-50' },
+  delivered: { label: 'Delivered', dot: 'bg-emerald-500', text: 'text-emerald-700', bg: 'bg-emerald-50' },
   canceled: { label: 'Canceled', dot: 'bg-red-500', text: 'text-red-700', bg: 'bg-red-50' },
 };
 
@@ -104,13 +105,14 @@ export default function Admin() {
     products: products.length,
     orders: orders.length,
     pending: orders.filter((o) => o.status === 'pending').length,
+    // Both 'paid' and 'delivered' represent received money.
     revenue: orders
-      .filter((o) => o.status === 'paid')
+      .filter((o) => o.status === 'paid' || o.status === 'delivered')
       .reduce((sum, o) => sum + Number(o.total || 0), 0),
   }), [products, orders]);
 
   const orderCounts = useMemo(() => {
-    const c = { all: orders.length, pending: 0, paid: 0, canceled: 0 };
+    const c = { all: orders.length, pending: 0, paid: 0, delivered: 0, canceled: 0 };
     for (const o of orders) {
       if (c[o.status] !== undefined) c[o.status] += 1;
     }
@@ -433,7 +435,8 @@ function OrdersView({ orders, counts, loading, filter, onFilterChange, expandedI
                           className="text-xs border border-gray-200 px-3 py-1.5 rounded-lg bg-white focus:outline-none focus:border-brand-ink focus:ring-1 focus:ring-brand-ink disabled:opacity-50 transition-colors"
                         >
                           <option value="pending">Pending</option>
-                          <option value="paid">Successful</option>
+                          <option value="paid">Payment Successful</option>
+                          <option value="delivered">Delivered</option>
                           <option value="canceled">Canceled</option>
                         </select>
                       </div>

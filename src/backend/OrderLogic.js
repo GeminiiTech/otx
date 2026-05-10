@@ -29,7 +29,9 @@ export const processOrderDetails = (items, userDetails, trns_id, deliveryFee = 0
     subtotal,
     deliveryFee: Number(deliveryFee || 0),
     totalAmount,
-    status: 'pending',
+    // Default 'paid' (= "Payment Successful") since the Paystack callback gates this code.
+    // Admin moves it to 'delivered' once the order is fulfilled.
+    status: 'paid',
     trns_id,
     timestamp: new Date().toISOString(),
   };

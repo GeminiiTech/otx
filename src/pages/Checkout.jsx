@@ -1,62 +1,123 @@
 import { useState } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import { PaystackButton } from 'react-paystack';
 import { useCart } from '../context/cartStore';
 import CheckoutForm from '../components/CheckoutForm';
 import SectionHeading from '../components/SectionHeading';
-import { handlePayment } from '../backend/PaymentLogic';
+import { handlePlaceOrder } from '../backend/OrderLogic';
 import { DELIVERY_FEE } from '../lib/constants';
+
+const PAYSTACK_PUBLIC_KEY = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY;
+
+const EMPTY_FORM = {
+  firstName: '',
+  lastName: '',
+  email: '',
+  address: '',
+  phone: '',
+  coupon: '',
+};
 
 export default function Checkout() {
   const { items, subtotal, clearCart } = useCart();
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [formData, setFormData] = useState(EMPTY_FORM);
+  const [processing, setProcessing] = useState(false);
 
   if (items.length === 0) {
     return <Navigate to="/cart" replace />;
   }
 
   const total = subtotal + DELIVERY_FEE;
+  const isFormValid = Boolean(
+    formData.firstName && formData.lastName && formData.email && formData.phone && formData.address,
+  );
 
-  const handleCheckoutSubmit = (formData) => {
-    setLoading(true);
-    setError(null);
-
-    handlePayment({
-      userDetails: {
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone,
-        address: formData.address,
-      },
-      amount: total,
-      items,
-      navigate,
-      setCartItems: clearCart,
-      deliveryFee: DELIVERY_FEE,
-      onCancel: () => setLoading(false),
-    });
+  const userDetails = {
+    name: `${formData.firstName} ${formData.lastName}`.trim(),
+    firstName: formData.firstName,
+    lastName: formData.lastName,
+    email: formData.email,
+    phone: formData.phone,
+    address: formData.address,
   };
+
+  const handleSuccess = async (response) => {
+    setProcessing(true);
+    const t = toast.loading('Placing order…');
+
+    // Snapshot the cart now — handlePlaceOrder calls clearCart and the context items go to [].
+    const orderSnapshot = {
+      reference: response.reference,
+      items: items.map((i) => ({
+        id: i.product.id,
+        name: i.product.name,
+        image: i.product.images?.[0] ?? null,
+        size: i.size,
+        quantity: i.quantity,
+        price: i.product.price,
+      })),
+      subtotal,
+      deliveryFee: DELIVERY_FEE,
+      total,
+      customer: { name: userDetails.name, email: userDetails.email },
+    };
+
+    try {
+      await handlePlaceOrder(items, userDetails, response.reference, clearCart, DELIVERY_FEE);
+      toast.success('Payment successful', { id: t });
+      navigate('/order/success', { state: { order: orderSnapshot } });
+    } catch (err) {
+      console.error(err);
+      toast.error(err.message || 'Order failed', { id: t });
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  const paystackProps = {
+    email: formData.email,
+    amount: total * 100, // Paystack expects kobo
+    publicKey: PAYSTACK_PUBLIC_KEY,
+    text: 'Place Order',
+    onSuccess: handleSuccess,
+    onClose: () => toast.error('Payment cancelled'),
+    metadata: {
+      custom_fields: [
+        { display_name: 'Customer name', variable_name: 'customer_name', value: userDetails.name },
+        { display_name: 'Phone', variable_name: 'phone', value: userDetails.phone },
+      ],
+    },
+  };
+
+  const showLiveButton = isFormValid && !processing && PAYSTACK_PUBLIC_KEY;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-12">
-        {/* Delivery information */}
         <section>
           <SectionHeading soft="DELIVERY " strong="INFORMATION" align="left" />
 
-          {error && (
-            <div className="mt-6 border border-brand-accent bg-brand-accent-soft text-brand-accent text-sm px-4 py-3">
-              {error}
-            </div>
-          )}
+          <div className="mt-8 space-y-6">
+            <CheckoutForm formData={formData} onChange={setFormData} />
 
-          <div className="mt-8">
-            <CheckoutForm onSubmit={handleCheckoutSubmit} loading={loading} />
+            <div className="pt-2 flex justify-center">
+              {showLiveButton ? (
+                <PaystackButton {...paystackProps} className="btn-primary min-w-48" />
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  className="btn-primary min-w-48 opacity-50 cursor-not-allowed"
+                >
+                  {processing ? 'Processing…' : 'Place Order'}
+                </button>
+              )}
+            </div>
           </div>
         </section>
 
-        {/* Cart total */}
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <SectionHeading soft="CART " strong="TOTAL" align="left" />
 

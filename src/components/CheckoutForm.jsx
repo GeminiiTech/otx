@@ -1,35 +1,12 @@
 import { useState } from 'react';
 
-export default function CheckoutForm({ onSubmit, loading }) {
-  const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
-    address: '',
-    phone: '',
-    coupon: '',
-  });
+export default function CheckoutForm({ formData, onChange }) {
   const [showCoupon, setShowCoupon] = useState(false);
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    onSubmit({
-      name: `${formData.firstName} ${formData.lastName}`.trim(),
-      email: formData.email,
-      phone: formData.phone,
-      address: formData.address,
-      city: '',
-      state: '',
-      coupon: formData.coupon,
-    });
-  };
+  const set = (key) => (e) => onChange({ ...formData, [key]: e.target.value });
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={(e) => e.preventDefault()} className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <input
           type="text"
@@ -37,7 +14,7 @@ export default function CheckoutForm({ onSubmit, loading }) {
           required
           placeholder="First name"
           value={formData.firstName}
-          onChange={handleChange}
+          onChange={set('firstName')}
           className="input-line"
         />
         <input
@@ -46,7 +23,7 @@ export default function CheckoutForm({ onSubmit, loading }) {
           required
           placeholder="Last name"
           value={formData.lastName}
-          onChange={handleChange}
+          onChange={set('lastName')}
           className="input-line"
         />
       </div>
@@ -57,7 +34,7 @@ export default function CheckoutForm({ onSubmit, loading }) {
         required
         placeholder="Email address"
         value={formData.email}
-        onChange={handleChange}
+        onChange={set('email')}
         className="input-line"
       />
 
@@ -67,7 +44,7 @@ export default function CheckoutForm({ onSubmit, loading }) {
         required
         placeholder="Address"
         value={formData.address}
-        onChange={handleChange}
+        onChange={set('address')}
         className="input-line"
       />
 
@@ -77,7 +54,7 @@ export default function CheckoutForm({ onSubmit, loading }) {
         required
         placeholder="Phone number"
         value={formData.phone}
-        onChange={handleChange}
+        onChange={set('phone')}
         className="input-line"
       />
 
@@ -95,16 +72,10 @@ export default function CheckoutForm({ onSubmit, loading }) {
           name="coupon"
           placeholder="Coupon code"
           value={formData.coupon}
-          onChange={handleChange}
+          onChange={set('coupon')}
           className="input-line animate-fade-up"
         />
       )}
-
-      <div className="pt-4 flex justify-center">
-        <button type="submit" disabled={loading} className="btn-primary min-w-48">
-          {loading ? 'Processing…' : 'Place Order'}
-        </button>
-      </div>
     </form>
   );
 }
